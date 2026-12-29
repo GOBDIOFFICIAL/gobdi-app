@@ -11,393 +11,275 @@ class GobdiApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'GOBDI Official',
+      title: 'GOBDI',
       theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.green,
-        fontFamily: 'Roboto',
-      ),
-      home: const WelcomeScreen(),
-    );
-  }
-}
-
-class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.directions_car,
-                  size: 100,
-                  color: Colors.green,
-                ),
-                const SizedBox(height: 15),
-                const Text(
-                  'GOBDI',
-                  style: TextStyle(
-                    fontSize: 38,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green,
-                    letterSpacing: 3,
-                  ),
-                ),
-                const Text(
-                  'OFFICIAL APP',
-                  style: TextStyle(
-                    fontSize: 16,
-                    letterSpacing: 4,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 40),
-                const Text(
-                  'Welcome to GOBDI',
-                  style: TextStyle(
-                    fontSize: 27,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Your Journey, Our Priority.',
-                  style: TextStyle(
-                    fontSize: 17,
-                    color: Colors.black54,
-                  ),
-                ),
-                const SizedBox(height: 40),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              const PassengerRegistration(),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: const Text(
-                      'GET STARTED',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 18),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    child: const Text('BECOME A DRIVER'),
-                  ),
-                ),
-
-                const SizedBox(height: 35),
-                const Text(
-                  'Transport • Delivery • Opportunities',
-                  style: TextStyle(color: Colors.black54),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Starting in Burundi 🇧🇮',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-          ),
+        primaryColor: const Color(0xFF00843D),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF00843D),
         ),
+        useMaterial3: true,
       ),
+      home: const DriverRegistrationPage(),
     );
   }
 }
 
-class PassengerRegistration extends StatefulWidget {
-  const PassengerRegistration({super.key});
+class DriverRegistrationPage extends StatefulWidget {
+  const DriverRegistrationPage({super.key});
 
   @override
-  State<PassengerRegistration> createState() =>
-      _PassengerRegistrationState();
+  State<DriverRegistrationPage> createState() =>
+      _DriverRegistrationPageState();
 }
 
-class _PassengerRegistrationState
-    extends State<PassengerRegistration> {
-
+class _DriverRegistrationPageState
+    extends State<DriverRegistrationPage> {
   final _formKey = GlobalKey<FormState>();
 
   final nameController = TextEditingController();
   final phoneController = TextEditingController();
   final emailController = TextEditingController();
+  final plateController = TextEditingController();
+  final licenceController = TextEditingController();
   final passwordController = TextEditingController();
-  final confirmController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
 
-  bool acceptedTerms = false;
+  String vehicleType = 'Car';
   bool hidePassword = true;
+  bool hideConfirmPassword = true;
 
   @override
   void dispose() {
     nameController.dispose();
     phoneController.dispose();
     emailController.dispose();
+    plateController.dispose();
+    licenceController.dispose();
     passwordController.dispose();
-    confirmController.dispose();
+    confirmPasswordController.dispose();
     super.dispose();
   }
 
-  Widget inputField(
+  InputDecoration inputDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, color: const Color(0xFF00843D)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+      filled: true,
+      fillColor: Colors.white,
+    );
+  }
+
+  Widget buildField(
     String label,
     IconData icon,
     TextEditingController controller, {
+    bool email = false,
     bool password = false,
-    TextInputType keyboard = TextInputType.text,
+    bool confirmPassword = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         controller: controller,
-        keyboardType: keyboard,
-        obscureText: password && hidePassword,
-        validator: (value) {
-          if (value == null || value.trim().isEmpty) {
-            return 'This field is required';
-          }
-
-          if (label == 'Phone Number' &&
-              value.replaceAll(' ', '').length < 8) {
-            return 'Enter a valid phone number';
-          }
-
-          if (label == 'Email Address' &&
-              !value.contains('@')) {
-            return 'Enter a valid email address';
-          }
-
-          if (label == 'Password' && value.length < 8) {
-            return 'Password must have at least 8 characters';
-          }
-
-          if (label == 'Confirm Password' &&
-              value != passwordController.text) {
-            return 'Passwords do not match';
-          }
-
-          return null;
-        },
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: Icon(icon, color: Colors.green),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          suffixIcon: password
+        obscureText: password
+            ? hidePassword
+            : confirmPassword
+                ? hideConfirmPassword
+                : false,
+        keyboardType: email
+            ? TextInputType.emailAddress
+            : TextInputType.text,
+        decoration: inputDecoration(label, icon).copyWith(
+          suffixIcon: password || confirmPassword
               ? IconButton(
                   icon: Icon(
-                    hidePassword
-                        ? Icons.visibility
-                        : Icons.visibility_off,
+                    (password ? hidePassword : hideConfirmPassword)
+                        ? Icons.visibility_off
+                        : Icons.visibility,
                   ),
                   onPressed: () {
                     setState(() {
-                      hidePassword = !hidePassword;
+                      if (password) {
+                        hidePassword = !hidePassword;
+                      } else {
+                        hideConfirmPassword = !hideConfirmPassword;
+                      }
                     });
                   },
                 )
               : null,
         ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return 'This field is required';
+          }
+          if (email &&
+              !RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value.trim())) {
+            return 'Enter a valid email address';
+          }
+          if (password && value.length < 6) {
+            return 'Password must be at least 6 characters';
+          }
+          if (confirmPassword && value != passwordController.text) {
+            return 'Passwords do not match';
+          }
+          return null;
+        },
       ),
     );
   }
 
-  void registerPassenger() {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    if (!acceptedTerms) {
+  void registerDriver() {
+    if (_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please accept Terms and Conditions'),
+          content: Text(
+            'Registration form completed! Database connection coming soon.',
+          ),
+          backgroundColor: Color(0xFF00843D),
         ),
       );
-      return;
     }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Registration form completed! Account service coming soon.',
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF4F7F4),
       appBar: AppBar(
-        backgroundColor: Colors.white,
         title: const Text(
-          'Passenger Registration',
+          'GOBDI DRIVER',
           style: TextStyle(
+            color: Colors.white,
             fontWeight: FontWeight.bold,
           ),
         ),
+        backgroundColor: const Color(0xFF00843D),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
-
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-
+          padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
-
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-
-                const Center(
-                  child: Icon(
-                    Icons.person_add_alt_1,
-                    size: 65,
-                    color: Colors.green,
+                const Icon(
+                  Icons.local_taxi,
+                  size: 75,
+                  color: Color(0xFF00843D),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Become a GOBDI Driver',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-
-                const SizedBox(height: 15),
-
-                const Center(
-                  child: Text(
-                    'Join GOBDI Today!',
-                    style: TextStyle(
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-
                 const SizedBox(height: 8),
-
-                const Center(
-                  child: Text(
-                    'Create your passenger account',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 15,
-                    ),
-                  ),
+                const Text(
+                  'Register today and start your journey with GOBDI Burundi.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey),
                 ),
+                const SizedBox(height: 25),
 
-                const SizedBox(height: 30),
-
-                inputField(
-                  'Full Name',
-                  Icons.person,
-                  nameController,
-                ),
-
-                inputField(
-                  'Phone Number',
-                  Icons.phone,
-                  phoneController,
-                  keyboard: TextInputType.phone,
-                ),
-
-                inputField(
+                buildField('Full Name', Icons.person, nameController),
+                buildField('Phone Number', Icons.phone, phoneController),
+                buildField(
                   'Email Address',
                   Icons.email,
                   emailController,
-                  keyboard: TextInputType.emailAddress,
+                  email: true,
                 ),
 
-                inputField(
+                const Text(
+                  'Select Vehicle Type',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+
+                DropdownButtonFormField<String>(
+                  initialValue: vehicleType,
+                  decoration: inputDecoration(
+                    'Vehicle Type',
+                    Icons.directions_car,
+                  ),
+                  items: ['Car', 'Motorcycle', 'Bicycle']
+                      .map((type) => DropdownMenuItem(
+                            value: type,
+                            child: Text(type),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      vehicleType = value!;
+                    });
+                  },
+                ),
+
+                const SizedBox(height: 16),
+
+                buildField(
+                  'Vehicle Plate Number',
+                  Icons.confirmation_number,
+                  plateController,
+                ),
+                buildField(
+                  'Driving Licence Number',
+                  Icons.badge,
+                  licenceController,
+                ),
+                buildField(
                   'Password',
                   Icons.lock,
                   passwordController,
                   password: true,
                 ),
-
-                inputField(
+                buildField(
                   'Confirm Password',
                   Icons.lock_outline,
-                  confirmController,
-                  password: true,
+                  confirmPasswordController,
+                  confirmPassword: true,
                 ),
 
-                CheckboxListTile(
-                  value: acceptedTerms,
-                  activeColor: Colors.green,
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'I agree to Terms and Conditions',
-                    style: TextStyle(fontSize: 13),
-                  ),
-                  onChanged: (value) {
-                    setState(() {
-                      acceptedTerms = value ?? false;
-                    });
-                  },
-                ),
-
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
 
                 SizedBox(
-                  width: double.infinity,
                   height: 55,
-
                   child: ElevatedButton(
-                    onPressed: registerPassenger,
-
+                    onPressed: registerDriver,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
+                      backgroundColor: const Color(0xFF00843D),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-
                     child: const Text(
-                      'CREATE ACCOUNT',
+                      'REGISTER AS DRIVER',
                       style: TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 20),
 
-                const Center(
-                  child: Text(
-                    'GOBDI 🇧🇮',
-                    style: TextStyle(
-                      color: Colors.green,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                const Text(
+                  'GOBDI 🇧🇮 - Connecting Burundi',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFF00843D),
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
@@ -408,3 +290,6 @@ class _PassengerRegistrationState
     );
   }
 }
+
+
+
