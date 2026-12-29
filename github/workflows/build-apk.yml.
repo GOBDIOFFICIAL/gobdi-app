@@ -1,0 +1,41 @@
+name: GOBDI Android APK Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Preserve GOBDI main.dart
+        run: cp lib/main.dart /tmp/gobdi_main.dart
+
+      - name: Generate Android project
+        run: flutter create . --platforms=android --project-name gobdi_official
+
+      - name: Restore GOBDI main.dart
+        run: cp /tmp/gobdi_main.dart lib/main.dart
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload GOBDI APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GOBDI-Official-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
